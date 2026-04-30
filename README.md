@@ -1,113 +1,127 @@
-# gopkg
+# gopkg 🔎
 
-`gopkg` is a small Go package for searching [`pkg.go.dev`](https://pkg.go.dev/) and returning matching import paths.
+`gopkg` is a command-line tool for searching [pkg.go.dev](https://pkg.go.dev) and printing matching Go import paths.
 
-It is designed to be useful in two ways:
+It is designed for day-to-day terminal workflows, scripting, and fast package discovery.
 
-- as a **public Go library** you can import in tools, scripts, or editor integrations
-- as a **small CLI** you can run locally from `cmd/gopkg`
+## ✨ Features
 
-## Features
+- Search `pkg.go.dev` from your terminal
+- Print clean import paths (newline-delimited)
+- Limit output for focused results
+- Enable verbose logs for troubleshooting
+- Auto-detect and use `fzf` for interactive selection
 
-- Search the `pkg.go.dev` index from Go code
-- Return clean import paths instead of raw HTML
-- Configure a custom HTTP client or base URL for tests
-- Format results as newline-delimited output for terminals and scripts
-- Includes examples and unit tests
+## 📦 Installation
 
-## Installation
-
-Install the library in your module:
-
-```bash
-go get github.com/alex-held/gopkg
-```
-
-Install the CLI:
+### Install with Go
 
 ```bash
 go install github.com/alex-held/gopkg/cmd/gopkg@latest
 ```
 
-## CLI usage
-
-Usage:
+Verify installation:
 
 ```bash
-gopkg [flags] <query>
+gopkg --help
 ```
 
-The `<query>` argument is required and is passed to `pkg.go.dev` search.
+### Run without installing
 
-### CLI arguments
+```bash
+go run github.com/alex-held/gopkg/cmd/gopkg@latest cobra
+```
 
-| Flag | Description | Default |
-| --- | --- | --- |
-| `-l`, `--limit` | Maximum number of packages to print | `-1` (no limit) |
-| `-v`, `--verbose` | Enable verbose logging to stderr | `false` |
-
-### CLI examples
-
-Search for packages matching `cobra`:
+## 🚀 Quick Start
 
 ```bash
 gopkg cobra
 ```
 
-Limit the output to the first 5 matches:
+Example output:
 
-```bash
-gopkg --limit 5 cobra
+```text
+github.com/spf13/cobra
+github.com/foobar/cobractl
 ```
 
-Use the short flag form:
+## 🧰 Usage
 
 ```bash
-gopkg -l 10 chi
+gopkg [flags] <query>
 ```
 
-Enable verbose output while searching:
+`<query>` is required.
+
+### Flags
+
+| Flag | Description | Default |
+| --- | --- | --- |
+| `-l`, `--limit` | Maximum number of packages to print | `-1` (no limit) |
+| `-v`, `--verbose` | Enable verbose logging to `stderr` | `false` |
+
+## 🧠 Runtime Behavior
+
+- If [`fzf`](https://github.com/junegunn/fzf) is installed and available in `PATH`, `gopkg` opens interactive selection automatically.
+- If `fzf` is not available (or fails), `gopkg` falls back to standard line-by-line output.
+- If no packages match, `gopkg` exits successfully and prints nothing.
+
+## 🔢 Exit Codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success (including no results) |
+| `1` | Search/runtime error |
+| `2` | Invalid CLI usage (for example, missing query) |
+
+## 🧪 Examples
+
+### Basic search
+
+```bash
+gopkg chi
+```
+
+### Limit results
+
+```bash
+gopkg --limit 5 grpc
+```
+
+### Verbose output
 
 ```bash
 gopkg --verbose bubbletea
 ```
 
-Run the command from the repository without installing it:
+### Use in scripts
 
 ```bash
-go run ./cmd/gopkg --limit 5 cobra
+gopkg --limit 20 logging | while read -r pkg; do
+  echo "found: $pkg"
+done
 ```
 
-If [`fzf`](https://github.com/junegunn/fzf) is installed, the CLI will offer interactive selection before printing the final result. If `fzf` is not installed, the command prints the formatted results directly.
+### Run from local source checkout
 
-## pkg.go.dev notes
+```bash
+go run ./cmd/gopkg --limit 10 cobra
+```
 
-This module is set up to be consumed as a public package:
+## 🛠️ Development
 
-- public module path: `github.com/alex-held/gopkg`
-- package-level GoDoc in [`doc.go`](./doc.go)
-- documented exported API in [`gopkg.go`](./gopkg.go)
-- runnable examples in [`example_test.go`](./example_test.go)
-
-Once pushed to GitHub, documentation should render at:
-
-- <https://pkg.go.dev/github.com/alex-held/gopkg>
-
-## Development
-
-Run the test suite:
+Run tests:
 
 ```bash
 go test ./...
 ```
 
-Format the code:
+Run locally:
 
 ```bash
-gofmt -w .
+go run ./cmd/gopkg --help
 ```
 
-## License
+## 📄 License
 
-Add your preferred license before publishing publicly.
-
+This project is licensed under the terms in [LICENSE](./LICENSE).
